@@ -146,4 +146,4 @@ def analyze_logs(logs):
             "recommendations": recommendations
         })
 
-        return results 
+    return results
