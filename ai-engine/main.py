@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from typing import List, Dict, Any
 
 from ai_analyzer import analyze_logs
+from attack_group_detector import detect_attack_groups
 
 app = FastAPI(
     title="CyberSentinel AI",
@@ -11,8 +12,10 @@ app = FastAPI(
     version="1.0"
 )
 
+
 class LogRequest(BaseModel):
     logs: List[Dict[str, Any]]
+
 
 @app.get("/")
 def home():
@@ -20,11 +23,13 @@ def home():
         "message": "CyberSentinel AI is running!"
     }
 
+
 @app.get("/health")
 def health_check():
     return {
         "status": "healthy"
     }
+
 
 @app.get("/analysis")
 def analysis():
@@ -32,15 +37,19 @@ def analysis():
         "message": "AI analysis API is ready."
     }
 
+
 @app.post("/analyze-logs")
 def analyze_security_logs(request: LogRequest):
     try:
         results = analyze_logs(request.logs)
 
+        attack_groups = detect_attack_groups(results)
+
         return {
             "status": "success",
             "total_logs": len(results),
-            "results": results
+            "results": results,
+            "attack_groups": attack_groups
         }
 
     except ValueError as error:

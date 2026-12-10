@@ -1,65 +1,71 @@
 
-import pandas as pd
 import networkx as nx
 
-data = pd.read_csv("analysis_results.csv")
 
-suspicious_events = data[
-    data["threat_type"] != "No Known Threat Detected"
-]
+def detect_attack_groups(analysis_results):
 
-graph = nx.Graph()
+    suspicious_events = [
+        event for event in analysis_results
+        if event.get("threat_type") != "No Known Threat Detected"
+        and event.get("source_ip")
+    ]
 
-for _, event in suspicious_events.iterrows():
-    graph.add_node(
-        event["event_id"],
-        source_ip=event["source_ip"],
-        threat_type=event["threat_type"],
-        severity=event["severity"],
-        failed_logins=event["failed_logins"]
-    )
+    graph = nx.Graph()
 
-for i in range(len(suspicious_events)):
-    for j in range(i + 1, len(suspicious_events)):
-        event1 = suspicious_events.iloc[i]
-        event2 = suspicious_events.iloc[j]
+    for index, event in enumerate(suspicious_events):
 
-        if event1["source_ip"] == event2["source_ip"]:
-            graph.add_edge(
-                event1["event_id"],
-                event2["event_id"]
-            )
+        event_id = event.get("event_id", f"event_{index + 1}")
 
-groups = list(nx.connected_components(graph))
+        graph.add_node(
+            event_id,
+            source_ip=event["source_ip"],
+            threat_type=event.get("threat_type", "Unknown"),
+            severity=event.get("severity", "Low"),
+            failed_logins=int(event.get("failed_logins", 0) or 0)
+        )
 
-severity_rank = {
-    "Low": 1,
-    "Medium": 2,
-    "High": 3,
-    "Critical": 4
-}
+    for i in range(len(suspicious_events)):
+        for j in range(i + 1, len(suspicious_events)):
 
-print("\nCYBERSENTINEL AI - ATTACK GROUP RISK ANALYSIS")
-print("------------------------------------------------")
+            event1 = suspicious_events[i]
+            event2 = suspicious_events[j]
 
-group_number = 0
+            if event1.get("source_ip") == event2.get("source_ip"):
 
-for group in groups:
-    if len(group) > 1:
-        group_number += 1
+                id1 = event1.get("event_id", f"event_{i + 1}")
+                id2 = event2.get("event_id", f"event_{j + 1}")
+
+                graph.add_edge(id1, id2)
+
+    groups = list(nx.connected_components(graph))
+
+    severity_rank = {
+        "Low": 1,
+        "Medium": 2,
+        "High": 3,
+        "Critical": 4
+    }
+
+    attack_groups = []
+
+    for group_number, group in enumerate(groups, start=1):
+
+        if len(group) <= 1:
+            continue
 
         events = [graph.nodes[event_id] for event_id in group]
 
         highest_severity = max(
             events,
-            key=lambda event: severity_rank.get(event["severity"], 0)
+            key=lambda event: severity_rank.get(
+                event["severity"], 0
+            )
         )["severity"]
 
         total_failed_logins = sum(
             event["failed_logins"] for event in events
         )
 
-        # Calculate group risk score
         severity_score = severity_rank[highest_severity] * 15
         event_score = min(len(group) * 10, 30)
         login_score = min(total_failed_logins, 40)
@@ -78,17 +84,15 @@ for group in groups:
         else:
             risk_level = "Low"
 
-        source_ip = events[0]["source_ip"]
+        attack_groups.append({
+            "group_id": group_number,
+            "source_ip": events[0]["source_ip"],
+            "total_events": len(group),
+            "highest_severity": highest_severity,
+            "total_failed_logins": total_failed_logins,
+            "risk_score": risk_score,
+            "risk_level": risk_level,
+            "related_events": sorted(group)
+        })
 
-        print(f"\nAttack Group {group_number}")
-        print("Source IP:", source_ip)
-        print("Total Events:", len(group))
-        print("Highest Severity:", highest_severity)
-        print("Total Failed Logins:", total_failed_logins)
-        print("Risk Score:", risk_score, "/ 100")
-        print("Risk Level:", risk_level)
-
-        print("Related Events:", ", ".join(sorted(group)))
-
-if group_number == 0:
-    print("No connected suspicious attack groups found.")
+    return attack_groups
