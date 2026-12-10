@@ -38,7 +38,7 @@ const analyzeLogs = async (logs) => {
   } catch (error) {
     console.error(
       "AI analysis request failed:",
-      error.message
+      error.response?.data || error.message
     );
 
     throw new Error("Failed to analyze security logs.");
