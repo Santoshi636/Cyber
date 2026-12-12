@@ -1,0 +1,16 @@
+{
+  "logs": [
+    {
+      "event_id": "DEMO-TRANSFER-002",
+      "source_ip": "192.0.2.25",
+      "destination_ip": "198.51.100.35",
+      "login_attempts": 2,
+      "failed_logins": 0,
+      "bytes_sent": 12000000,
+      "port": 443,
+      "protocol": "TCP",
+      "event_type": "Unusually High Data Transfer",
+      "message": "Demo event: unusually large outbound data volume"
+    }
+  ]
+}

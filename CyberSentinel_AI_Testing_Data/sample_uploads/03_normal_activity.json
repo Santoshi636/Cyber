@@ -1,0 +1,16 @@
+{
+  "logs": [
+    {
+      "event_id": "DEMO-NORMAL-003",
+      "source_ip": "192.0.2.40",
+      "destination_ip": "198.51.100.45",
+      "login_attempts": 1,
+      "failed_logins": 0,
+      "bytes_sent": 1200,
+      "port": 443,
+      "protocol": "TCP",
+      "event_type": "Routine Login",
+      "message": "Demo event: routine successful login activity"
+    }
+  ]
+}

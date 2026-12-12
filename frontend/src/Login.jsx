@@ -5,7 +5,6 @@ import "./Login.css";
 function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Analyst");
   const [error, setError] = useState("");
 
   const handleLogin = async (e) => {
@@ -43,8 +42,7 @@ function Login({ onLogin }) {
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
 
-    const backendRole =
-      data.user.role === "admin" ? "Admin" : "Analyst";
+    const backendRole = "Analyst";
 
     onLogin(backendRole);
 
@@ -84,14 +82,7 @@ function Login({ onLogin }) {
             required
           />
 
-          <label>Select Your Role</label>
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="Analyst">Security Analyst</option>
-            <option value="Admin">Administrator</option>
-          </select>
+          <p className="login-role">Login as Analyst</p>
 
           {error && <p className="login-error">{error}</p>}
 

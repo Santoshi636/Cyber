@@ -1,0 +1,12 @@
+{
+  "logs": [
+    {
+      "event_id": "DEMO-MISSING-BYTES",
+      "source_ip": "192.0.2.61",
+      "destination_ip": "198.51.100.61",
+      "login_attempts": 2,
+      "failed_logins": 1,
+      "port": 443
+    }
+  ]
+}

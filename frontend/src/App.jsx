@@ -229,10 +229,7 @@ function App() {
   ];
 
 
-  const navigation =
-    activeRole === "Admin"
-      ? ["Overview", "Live Alerts", "User Management", "Settings"]
-      : [
+  const navigation = [
           "Overview",
           "Live Alerts",
           "Upload Logs",
@@ -1433,49 +1430,6 @@ const icons = {
         </section>
       )}
 
-        {/* ADMIN USER MANAGEMENT */}
-        {activePage === "User Management" && activeRole === "Admin" && (
-          <section className="bg-[#101B2D] border border-slate-800 rounded-2xl p-5">
-            <h3 className="text-xl font-bold">User Management</h3>
-            <p className="text-sm text-slate-400 mt-2 mb-5">
-              Manage users and their platform roles.
-            </p>
-
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[450px] text-left">
-                <thead>
-                  <tr className="text-xs text-slate-500 border-b border-slate-800">
-                    <th className="py-4">USER</th>
-                    <th>ROLE</th>
-                    <th>STATUS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ["Gunjan", "Admin", "Active"],
-                    ["Santoshi", "Admin", "Active"],
-                    ["Shravani", "Analyst", "Active"],
-                  ].map((user) => (
-                    <tr
-                      key={user[0]}
-                      className="border-b border-slate-800 text-sm"
-                    >
-                      <td className="py-4">{user[0]}</td>
-                      <td className="text-cyan-400">{user[1]}</td>
-                      <td className="text-green-400">● {user[2]}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-slate-500 mt-4">
-              Demo user records. Real user management requires backend
-              integration.
-            </p>
-          </section>
-        )}
-
-        
         {/* SETTINGS */}
         {activePage === "Settings" && (
           <section className="space-y-5">
