@@ -1,0 +1,28 @@
+{
+  "logs": [
+    {
+      "event_id": "DEMO-BATCH-004A",
+      "source_ip": "192.0.2.51",
+      "destination_ip": "198.51.100.51",
+      "login_attempts": 7,
+      "failed_logins": 6,
+      "bytes_sent": 4200,
+      "port": 22,
+      "protocol": "TCP",
+      "event_type": "Repeated SSH Login Failures",
+      "message": "Demo batch event A"
+    },
+    {
+      "event_id": "DEMO-BATCH-004B",
+      "source_ip": "192.0.2.52",
+      "destination_ip": "198.51.100.52",
+      "login_attempts": 3,
+      "failed_logins": 0,
+      "bytes_sent": 8500,
+      "port": 443,
+      "protocol": "TCP",
+      "event_type": "Routine HTTPS Activity",
+      "message": "Demo batch event B"
+    }
+  ]
+}

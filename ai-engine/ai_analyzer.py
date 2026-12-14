@@ -137,6 +137,7 @@ def analyze_logs(logs):
         results.append({
             "event_id": row.get("event_id", row.get("eventId", "Unknown")),
             "source_ip": row.get("source_ip", row.get("sourceIp")),
+            "failed_logins": int(row["failed_logins"]),
             "destination_ip": row.get("destination_ip", row.get("destinationIp")),
             "anomaly_status": anomaly_status,
             "threat_type": threat_type,

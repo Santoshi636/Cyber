@@ -300,7 +300,7 @@ router.get("/", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Fetch security logs error:", error.message);
+    console.error("Fetch security logs error:", error);
 
     return res.status(500).json({
       success: false,

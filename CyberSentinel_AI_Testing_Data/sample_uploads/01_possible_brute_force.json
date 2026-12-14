@@ -1,0 +1,16 @@
+{
+  "logs": [
+    {
+      "event_id": "DEMO-BRUTE-001",
+      "source_ip": "192.0.2.10",
+      "destination_ip": "198.51.100.20",
+      "login_attempts": 10,
+      "failed_logins": 8,
+      "bytes_sent": 5000,
+      "port": 443,
+      "protocol": "TCP",
+      "event_type": "Repeated Login Failures",
+      "message": "Demo event: repeated unsuccessful login attempts"
+    }
+  ]
+}

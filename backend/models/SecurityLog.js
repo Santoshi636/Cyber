@@ -3,6 +3,11 @@ const mongoose = require("mongoose");
 
 const securityLogSchema = new mongoose.Schema(
   {
+    eventId: {
+      type: String,
+      trim: true,
+      default: null
+    },
     // Existing security log fields
     sourceIp: {
       type: String,

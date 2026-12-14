@@ -47,7 +47,6 @@ router.post("/analyze", async (req, res) => {
       .sort({ timestamp: -1 })
       .limit(100)
       .lean();
-
     if (storedLogs.length === 0) {
       return res.status(404).json({
         success: false,
@@ -55,8 +54,25 @@ router.post("/analyze", async (req, res) => {
       });
     }
 
-    // Convert MongoDB fields into Shravani's AI input format
-    const aiLogs = storedLogs.map((log) => ({
+    // Keep only logs containing all required AI feature fields
+    const validLogs = storedLogs.filter((log) =>
+      log.login_attempts != null &&
+      log.failed_logins != null &&
+      log.bytes_sent != null &&
+      log.protocol != null &&
+      log.port != null
+    );
+
+    // Check whether any logs are suitable for AI analysis
+    if (validLogs.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No security logs contain all required AI feature fields."
+      });
+    }
+
+    // Convert valid MongoDB records into AI input format
+    const aiLogs = validLogs.map((log) => ({
       event_id: log._id.toString(),
 
       source_ip: log.sourceIp ?? null,
@@ -70,14 +86,14 @@ router.post("/analyze", async (req, res) => {
 
       severity: log.severity ?? null,
 
-      login_attempts: log.login_attempts ?? null,
-      failed_logins: log.failed_logins ?? null,
-      bytes_sent: log.bytes_sent ?? null,
-      protocol: log.protocol ?? null,
-      port: log.port ?? null
+      login_attempts: log.login_attempts,
+      failed_logins: log.failed_logins,
+      bytes_sent: log.bytes_sent,
+      protocol: log.protocol,
+      port: log.port
     }));
 
-    // Send logs to the Python AI service
+    // Send valid logs to the Python AI service
     const aiResponse = await analyzeLogs(aiLogs);
 
     // Validate the expected response structure
@@ -97,6 +113,7 @@ router.post("/analyze", async (req, res) => {
       success: true,
       message: "Security log analysis completed.",
       total_events: aiResponse.total_events,
+      skipped_events: storedLogs.length - validLogs.length,
       results: aiResponse.results,
       attack_groups: aiResponse.attack_groups ?? []
     });

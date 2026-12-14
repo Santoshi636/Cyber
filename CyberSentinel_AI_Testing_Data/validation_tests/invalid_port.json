@@ -1,0 +1,13 @@
+{
+  "logs": [
+    {
+      "event_id": "DEMO-INVALID-PORT",
+      "source_ip": "192.0.2.63",
+      "destination_ip": "198.51.100.63",
+      "login_attempts": 1,
+      "failed_logins": 0,
+      "bytes_sent": 1000,
+      "port": 70000
+    }
+  ]
+}

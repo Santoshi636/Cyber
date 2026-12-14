@@ -11,6 +11,7 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const logRoutes = require("./routes/logRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const uploadRoutes = require("./routes/uploadRoutes");
 
 console.log("AUTH ROUTES FILE LOADED");
 
@@ -90,6 +91,8 @@ app.use("/api/logs", logRoutes);
 console.log("LOG ROUTES MOUNTED");
 
 app.use("/api/ai", aiRoutes);
+app.use("/api/upload", uploadRoutes);
+console.log("UPLOAD ROUTES MOUNTED");
 
 // Backend test route
 app.get("/api/test", (req, res) => {

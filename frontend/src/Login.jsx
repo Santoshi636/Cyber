@@ -5,20 +5,52 @@ import "./Login.css";
 function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Analyst");
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  const handleLogin = async (e) => {
+  e.preventDefault();
 
-    if (!email.trim() || !password.trim()) {
-      setError("Please enter your email and password.");
+  if (!email.trim() || !password.trim()) {
+    setError("Please enter your email and password.");
+    return;
+  }
+
+  setError("");
+
+  try {
+    const response = await fetch(
+      "http://localhost:5000/api/auth/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      setError(data.message || "Login failed.");
       return;
     }
 
-    // Demo login only. Add backend authentication later.
-    onLogin(role);
-  };
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    const backendRole = "Analyst";
+
+    onLogin(backendRole);
+
+  } catch (error) {
+    console.error("Login error:", error);
+    setError("Unable to connect to the backend server.");
+  }
+};
 
   return (
     <div className="login-page">
@@ -50,14 +82,7 @@ function Login({ onLogin }) {
             required
           />
 
-          <label>Select Your Role</label>
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="Analyst">Security Analyst</option>
-            <option value="Admin">Administrator</option>
-          </select>
+          <p className="login-role">Login as Analyst</p>
 
           {error && <p className="login-error">{error}</p>}
 
