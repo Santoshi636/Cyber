@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { io } from "socket.io-client";
 import Login from "./Login";
-import CyberCommandCenter from "./CyberCommandCenter";
+import OverviewDashboard from "./OverviewDashboard";
 import {
   LayoutDashboard,
   RadioTower,
@@ -11,6 +11,8 @@ import {
   Users,
   Settings,
 } from "lucide-react";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 function App() {
   const [activePage, setActivePage] = useState("Overview");
@@ -25,8 +27,6 @@ function App() {
 });
   const [selectedFile, setSelectedFile] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [uploadError, setUploadError] = useState("");
-  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -44,7 +44,9 @@ function App() {
     }
   }, []);
 
+  const [uploadError, setUploadError] = useState("");
   const [uploadMessage, setUploadMessage] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [backendAlerts, setBackendAlerts] = useState([]);
   const [aiResults, setAiResults] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -81,7 +83,7 @@ function App() {
     const fetchBackendAlerts = async () => {
       try {
         const token = localStorage.getItem("token");
-        const response = await fetch("http://localhost:5000/api/logs", {
+        const response = await fetch(`${API_BASE_URL}/api/logs`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -89,12 +91,13 @@ function App() {
 
         const data = await response.json();
 
-        if (response.ok && data.success && Array.isArray(data.logs)) {
+        if (response.ok && data.success) {
           const formattedAlerts = data.logs.map((log) => ({
             event: log.eventType,
             source: log.sourceIp,
-            severity: String(log.severity || "Low").charAt(0).toUpperCase() +
-              String(log.severity || "Low").slice(1),
+            severity:
+              log.severity.charAt(0).toUpperCase() +
+              log.severity.slice(1),
             time: new Date(log.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -122,7 +125,7 @@ function App() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/ai/analyze",
+        `${API_BASE_URL}/api/ai/analyze`,
         {
           method: "POST",
           headers: {
@@ -153,7 +156,7 @@ function App() {
     if (!isAuthenticated) return;
 
     const token = localStorage.getItem("token");
-    const socket = io("http://localhost:5000", {
+    const socket = io(API_BASE_URL, {
       auth: { token },
     });
 
@@ -163,8 +166,9 @@ function App() {
       const formattedAlert = {
         event: log.eventType,
         source: log.sourceIp,
-        severity: String(log.severity || "Low").charAt(0).toUpperCase() +
-          String(log.severity || "Low").slice(1),
+        severity:
+          log.severity.charAt(0).toUpperCase() +
+          log.severity.slice(1),
         time: new Date(log.timestamp).toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
@@ -229,9 +233,13 @@ function App() {
 
 
   const navigation = [
-    "Overview", "Live Alerts", "Upload Logs", "Attack Timeline", "Threat Analysis",
-    ...(activeRole === "Admin" ? ["User Management"] : []), "Settings",
-  ];
+          "Overview",
+          "Live Alerts",
+          "Upload Logs",
+          "Attack Timeline",
+          "Threat Analysis",
+          "Settings",
+        ];
 
   
 
@@ -320,7 +328,7 @@ const icons = {
       formData.append("file", selectedFile);
 
       const response = await fetch(
-        "http://localhost:5000/api/upload",
+        `${API_BASE_URL}/api/upload`,
         {
           method: "POST",
           headers: {
@@ -428,28 +436,43 @@ const icons = {
   }
 
   return (
-    <div className="min-h-screen bg-[#070D19] text-slate-100 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#070D19] text-slate-100 flex flex-col">
       {/* SIDEBAR */}
-      <aside className="w-full md:w-64 md:min-h-screen bg-[#0B1424] border-b md:border-b-0 md:border-r border-slate-800/80 p-4 flex flex-col shrink-0">
-        <div className="flex items-center gap-3 mb-8 px-1">
-          <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-2xl">
-            🛡️
+      <aside className="w-full bg-[#0B1424] border-b border-slate-800/80 px-4 py-3 flex flex-col gap-4 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-1 py-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-2xl">
+              🛡️
+            </div>
+            <div>
+              <h1 className="font-bold text-xl tracking-wide">
+                Cyber<span className="text-cyan-400">Sentinel</span>
+              </h1>
+              <p className="text-[10px] text-slate-500 tracking-widest uppercase">
+                Threat Intelligence Platform
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-xl tracking-wide">
-              Cyber<span className="text-cyan-400">Sentinel</span>
-            </h1>
-            <p className="text-[10px] text-slate-500 tracking-widest uppercase">
-              Threat Intelligence Platform
-            </p>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 px-3 py-2 rounded-lg text-xs">
+              <span className="w-2 h-2 rounded-full bg-green-400"></span>
+              Backend Connected
+            </div>
+
+            <span className="bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 px-3 py-2 rounded-lg text-xs">
+              {activeRole}
+            </span>
+
+            <button
+              onClick={handleLogout}
+              className="bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 px-3 py-2 rounded-lg text-xs transition"
+            >
+              Logout
+            </button>
           </div>
         </div>
-
-        <p className="text-[10px] text-slate-500 font-bold tracking-[2px] mb-3 px-3">
-          WORKSPACE
-        </p>
-  
-          <nav className="flex flex-row md:flex-col gap-2 overflow-x-auto">
+          <nav className="flex flex-row flex-wrap items-center justify-center gap-3 overflow-x-auto">
             {navigation.map((item) => (
               <button
                 key={item}
@@ -484,31 +507,13 @@ const icons = {
               </button>
             ))}
           </nav>
-
-
-        <div className="hidden md:block mt-auto">
-          <div className="rounded-xl bg-slate-800/50 border border-slate-700/60 p-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-400"></span>
-              <p className="text-sm font-semibold">System Status</p>
-            </div>
-            <p className="text-xs text-slate-400 mt-2">
-              Services status depends on backend
-            </p>
-            <div className="h-1.5 bg-slate-700 rounded-full mt-3 overflow-hidden">
-              <div className="h-full w-full bg-cyan-500 rounded-full"></div>
-            </div>
-          </div>
-          <p className="text-[10px] text-slate-600 text-center mt-5">
-            CYBERSENTINEL © 2026
-          </p>
-        </div>
       </aside>
 
       {/* MAIN CONTENT */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
         {/* HEADER */}
         <header className="flex flex-wrap justify-between items-center gap-4 mb-8">
+          {activePage !== "Overview" && (
           <div>
             <p className="text-xs text-cyan-400 font-semibold tracking-widest uppercase mb-2">
               Security Operations Center
@@ -518,33 +523,20 @@ const icons = {
               Monitor, detect and investigate security activities.
             </p>
           </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 text-green-400 px-3 py-2 rounded-lg text-xs">
-              <span className="w-2 h-2 rounded-full bg-green-400"></span>
-              Dashboard Interface Active
-            </div>
-            <span className="bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 px-3 py-2 rounded-lg text-xs">
-              {activeRole}
-            </span>
-            <button
-              onClick={handleLogout}
-              className="bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 px-3 py-2 rounded-lg text-xs transition"
-            >
-              Logout
-            </button>
-          </div>
+        )}
         </header>
 
-        {/* UPDATED NEURAL THREAT COMMAND CENTER */}
+        {/* OVERVIEW */}
         {activePage === "Overview" && (
-          <CyberCommandCenter
-            alerts={backendAlerts}
+          <OverviewDashboard
+            stats={stats}
+            backendAlerts={backendAlerts}
+            activeRole={activeRole}
+            changePage={changePage}
             aiResults={aiResults}
             aiLoading={aiLoading}
             aiError={aiError}
-            onRunAnalysis={fetchAIAnalysis}
-            onUploadLogs={activeRole === "Analyst" ? () => changePage("Upload Logs") : undefined}
+            fetchAIAnalysis={fetchAIAnalysis}
           />
         )}
 
@@ -1144,43 +1136,6 @@ const icons = {
         </section>
       )}
 
-        {/* USER MANAGEMENT - Admin only; demo records, not backend-managed */}
-        {activePage === "User Management" && activeRole === "Admin" && (
-          <section className="space-y-5">
-            <div className="bg-[#101B2D] border border-slate-800 rounded-2xl p-5">
-              <h3 className="text-xl font-bold">User Management</h3>
-              <p className="text-sm text-slate-400 mt-2">
-                Overview of the team accounts shown for demonstration.
-              </p>
-              <div className="overflow-x-auto mt-5">
-                <table className="w-full min-w-[450px] text-left">
-                  <thead>
-                    <tr className="text-xs text-slate-500 border-b border-slate-800">
-                      <th className="py-4">USER</th><th>ROLE</th><th>STATUS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ["Gunjan", "Admin", "Demo"],
-                      ["Santoshi", "Admin", "Demo"],
-                      ["Shravani", "Analyst", "Demo"],
-                    ].map(([name, role, status]) => (
-                      <tr key={name} className="border-b border-slate-800 text-sm">
-                        <td className="py-4">{name}</td>
-                        <td className="text-cyan-400">{role}</td>
-                        <td className="text-slate-400">{status}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-xs text-slate-500 mt-4">
-                Demo display only. User creation and role changes require a connected backend API.
-              </p>
-            </div>
-          </section>
-        )}
-
         {/* SETTINGS */}
         {activePage === "Settings" && (
           <section className="space-y-5">
@@ -1305,10 +1260,10 @@ const icons = {
 
 
         {/* FOOTER */}
-        <footer className="text-center text-xs text-slate-600 mt-10 pb-3 border-t border-slate-800 pt-5">
-          CyberSentinel | AI-Powered Security Monitoring Platform
+        <footer className="text-center text-xs text-slate-500 mt-10 pb-5 border-t border-slate-800 pt-5">
+          <p>CyberSentinel | AI-Powered Security Monitoring Platform</p>
+          <p className="mt-2 tracking-widest">CYBERSENTINEL © 2026</p>
         </footer>
-
       </main>
     </div>
   );
